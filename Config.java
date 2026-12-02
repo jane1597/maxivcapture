@@ -20,6 +20,8 @@ public final class Config {
 
     /** Master switch for everything that touches the battle engine. Disabled by default because battle hooks can conflict with other mods. */
     public static volatile boolean luckyBattles = false;
+    /** Delay between lucky battle effects, in ticks. */
+    public static volatile int luckDelayTicks = 100;
 
     public static volatile boolean alwaysCrit = true;
     public static volatile boolean maxMultiHit = true;
@@ -78,6 +80,7 @@ public final class Config {
         p.setProperty("guaranteedPokemonDrops", String.valueOf(guaranteedPokemonDrops));
         p.setProperty("configVersion", "5");
         p.setProperty("luckyBattles", String.valueOf(luckyBattles));
+        p.setProperty("luckDelayTicks", String.valueOf(luckDelayTicks));
         p.setProperty("alwaysCrit", String.valueOf(alwaysCrit));
         p.setProperty("maxMultiHit", String.valueOf(maxMultiHit));
         p.setProperty("alwaysHit", String.valueOf(alwaysHit));
