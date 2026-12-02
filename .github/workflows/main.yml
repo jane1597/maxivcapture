@@ -1,4 +1,4 @@
-name: Build NeoForge mod
+name: Build Fabric mod
 
 on:
   push:
@@ -19,12 +19,17 @@ jobs:
       - name: Build
         run: gradle build --no-daemon
       - name: Check the jar
+        shell: bash
         run: |
-          unzip -l build/libs/*.jar
-          unzip -l build/libs/*.jar | grep "META-INF/neoforge.mods.toml"
-          unzip -l build/libs/*.jar | grep "com/maxivcapture/MaxIvCapture.class"
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' | head -n 1)"
+          if [ -z "$JAR" ]; then
+            echo "No remapped mod JAR found in build/libs"
+            exit 1
+          fi
+          echo "Checking $JAR"
+          unzip -l "$JAR" | grep -Fq 'fabric.mod.json'
+          unzip -l "$JAR" | grep -Fq 'com/maxivcapture/MaxIvCapture.class'
       - uses: actions/upload-artifact@v4
         with:
-          name: maxivcapture-neoforge-jar
+          name: maxivcapture-fabric-jar
           path: build/libs/*.jar
-
