@@ -18,10 +18,8 @@ public final class Config {
     public static volatile int cropGrowthMultiplier = 1;
     public static volatile boolean guaranteedPokemonDrops = true;
 
-    /** Master switch for everything that touches the battle engine. Battle luck for the Pokemon of player side p1 (needs Mega Showdown). */
-    /** Ticks to wait after a battle starts before the luck is sent (20 ticks = 1 second). */
-    public static volatile int luckDelayTicks = 100;
-    public static volatile boolean luckyBattles = true;
+    /** Master switch for everything that touches the battle engine. Disabled by default because battle hooks can conflict with other mods. */
+    public static volatile boolean luckyBattles = false;
 
     public static volatile boolean alwaysCrit = true;
     public static volatile boolean maxMultiHit = true;
@@ -51,9 +49,12 @@ public final class Config {
             ballMultiplier = Math.max(1.0, Math.min(20.0, Double.parseDouble(p.getProperty("ballMultiplier", "2.0").trim())));
             cropGrowthMultiplier = Math.max(1, Math.min(100, Integer.parseInt(p.getProperty("cropGrowthMultiplier", "1").trim())));
             guaranteedPokemonDrops = Boolean.parseBoolean(p.getProperty("guaranteedPokemonDrops", "true").trim());
-            luckyBattles = Boolean.parseBoolean(p.getProperty("luckyBattles", "true").trim());
-            // Config version 4: new luck delivery (Showdown actions script, no more >eval). Reset the old saved value once.
-            if (!"4".equals(p.getProperty("configVersion", "").trim())) luckyBattles = true;
+
+            // Preserve an explicit user choice. Older configs without this key safely default to OFF.
+            luckyBattles = Boolean.parseBoolean(p.getProperty("luckyBattles", "false").trim());
+
+            // Config version 5: battle hooks stay opt-in to avoid freezing/conflicting battle engines.
+            // Do not overwrite an existing luckyBattles value when migrating older configs.
             luckDelayTicks = Math.max(0, Math.min(1200, Integer.parseInt(p.getProperty("luckDelayTicks", "100").trim())));
             alwaysCrit = Boolean.parseBoolean(p.getProperty("alwaysCrit", "true").trim());
             maxMultiHit = Boolean.parseBoolean(p.getProperty("maxMultiHit", "true").trim());
@@ -75,8 +76,7 @@ public final class Config {
         p.setProperty("ballMultiplier", String.valueOf(ballMultiplier));
         p.setProperty("cropGrowthMultiplier", String.valueOf(cropGrowthMultiplier));
         p.setProperty("guaranteedPokemonDrops", String.valueOf(guaranteedPokemonDrops));
-        p.setProperty("configVersion", "4");
-        p.setProperty("luckDelayTicks", String.valueOf(luckDelayTicks));
+        p.setProperty("configVersion", "5");
         p.setProperty("luckyBattles", String.valueOf(luckyBattles));
         p.setProperty("alwaysCrit", String.valueOf(alwaysCrit));
         p.setProperty("maxMultiHit", String.valueOf(maxMultiHit));
@@ -87,7 +87,8 @@ public final class Config {
         p.setProperty("pastureDropsPerHour", String.valueOf(pastureDropsPerHour));
         try (OutputStream out = Files.newOutputStream(file)) {
             p.store(out, "Max IV Capture. pastureDropsPerHour: Pasture Loot drops per hour per Pokemon (0 = do not change). cropGrowthMultiplier: 1 (normal) to 100. guaranteedPokemonDrops: true = every Pokemon drops its whole drop table.");
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            MaxIvCapture.LOGGER.warn("Could not save Max IV Capture config: {}", e.toString());
         }
     }
 
@@ -129,7 +130,6 @@ public final class Config {
     public static double ballMultiplier() { return ballMultiplier; }
     public static void setBallMultiplier(double v) { ballMultiplier = Math.max(1.0, Math.min(20.0, v)); save(); }
     public static int cropGrowth() { return cropGrowthMultiplier; }
-    public static int luckDelayTicks() { return luckDelayTicks; }
     public static boolean luckyBattles() { return luckyBattles; }
     public static boolean alwaysCrit() { return alwaysCrit; }
     public static boolean maxMultiHit() { return maxMultiHit; }
