@@ -127,6 +127,7 @@ public final class Config {
     }
 
     public static int cobblemonStageSeconds() { return cobblemonStageSeconds; }
+    public static int luckDelayTicks() { return luckDelayTicks; }
     public static double ballMultiplier() { return ballMultiplier; }
     public static void setBallMultiplier(double v) { ballMultiplier = Math.max(1.0, Math.min(20.0, v)); save(); }
     public static int cropGrowth() { return cropGrowthMultiplier; }
